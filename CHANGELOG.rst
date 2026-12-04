@@ -1,3 +1,8 @@
+1.2.13 (unreleased)
+-------------------
+* security: the values of a request are passed to a converter's command as
+  words; add tests
+
 1.2.12 (2026-06-25)
 -------------------
 * fix: fixed regression in xml_to_json for ods
