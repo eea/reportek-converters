@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tika's own defaults; without a configuration, tika-app 3 turns on
+     options (deleted content, macros, PDF actions...) that tika-app 2 did
+     not use -->
+<properties>
+  <parsers>
+    <parser class="org.apache.tika.parser.DefaultParser"/>
+  </parsers>
+</properties>
