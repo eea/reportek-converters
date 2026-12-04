@@ -5,6 +5,8 @@
 * security: the PRJ and DBF converters show the content of the file as text,
   the ODT and ODS converters keep only web, mail, ftp and relative links; add
   tests
+* security: update Pillow, soupsieve, urllib3, certifi, Werkzeug and
+  beautifulsoup4
 
 1.2.12 (2026-06-25)
 -------------------
