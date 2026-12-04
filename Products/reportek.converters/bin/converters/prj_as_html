@@ -1,4 +1,5 @@
 #!/usr/bin/env python
+import html
 import sys
 
 if len(sys.argv) != 2:
@@ -13,7 +14,7 @@ print(
 <title>Display %s as HTML</title>
 </head>
 <body>"""
-    % sys.argv[1]
+    % html.escape(sys.argv[1])
 )
 
 ispcs = "    "
@@ -36,7 +37,7 @@ for c in list(prjdata):
         sys.stdout.write("\n")
         sys.stdout.write(ispcs * indent)
     else:
-        sys.stdout.write(c)
+        sys.stdout.write(html.escape(c))
 # print prjdata.replace('],','],\n')
 print("""</pre>""")
 print("""</body>

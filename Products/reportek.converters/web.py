@@ -111,7 +111,9 @@ def convert(name):
                 tmp_dbf.flush()
                 tmp_shx.seek(0)
                 tmp_dbf.seek(0)
-                extra_params += [shx_filepath, dbf_filepath]
+                # these converters take no values of the request: only the
+                # files saved here
+                extra_params = [shx_filepath, dbf_filepath]
                 response = call(name, filepath, list(extra_params))
                 tmp_shx.close()
                 tmp_dbf.close()

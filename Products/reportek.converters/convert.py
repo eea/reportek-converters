@@ -2,6 +2,7 @@
 import json
 import logging
 import os
+import shlex
 import subprocess
 import sys
 import tempfile
@@ -27,8 +28,15 @@ def init_converters():
     return {args.get("name"): Converter(**args) for args in params}
 
 
+def shell_words(value):
+    """A value for a command run by the shell: split on white space, as the
+    shell did (Reportek sends several xpaths in one value), each word quoted
+    so that nothing else in it is read by the shell."""
+    return " ".join(shlex.quote(word) for word in str(value).split())
+
+
 def call(converter_id, filename, extra_args=[]):
-    format_params = [filename] + extra_args
+    format_params = [shell_words(arg) for arg in [filename] + list(extra_args)]
     converter = converters.get(converter_id, None)
     if converter:
         command = converter.command
