@@ -1,4 +1,4 @@
-1.2.14 (unreleased)
+1.2.14 (2026-12-04)
 -------------------
 * security: update Apache Tika to 3.4.0, with its default options; add tests
 
