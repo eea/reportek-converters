@@ -511,8 +511,17 @@ th,td { border: 1px dotted black; }
 	</xsl:choose>
 </xsl:template>
 
+<!-- a link of the document is kept only if it is relative or to a web,
+     mail or ftp address; otherwise only its text is shown -->
 <xsl:template match="text:a">
+<xsl:variable name="href" select="translate(normalize-space(@xlink:href), 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'abcdefghijklmnopqrstuvwxyz')"/>
+<xsl:variable name="scheme" select="substring-before($href, ':')"/>
+<xsl:choose>
+<xsl:when test="not(contains($href, ':')) or contains($scheme, '/') or contains($scheme, '?') or contains($scheme, '#') or $scheme = 'http' or $scheme = 'https' or $scheme = 'mailto' or $scheme = 'ftp'">
 <a href="{@xlink:href}"><xsl:apply-templates/></a>
+</xsl:when>
+<xsl:otherwise><xsl:apply-templates/></xsl:otherwise>
+</xsl:choose>
 </xsl:template>
 
 <!--

@@ -2,6 +2,9 @@
 -------------------
 * security: the values of a request are passed to a converter's command as
   words; add tests
+* security: the PRJ and DBF converters show the content of the file as text,
+  the ODT and ODS converters keep only web, mail, ftp and relative links; add
+  tests
 
 1.2.12 (2026-06-25)
 -------------------

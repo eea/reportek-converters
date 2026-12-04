@@ -79,7 +79,8 @@ if __name__ == "__main__":
             "{% endfor %}"
             "</table>"
             "</body>"
-            "</html>"
+            "</html>",
+            autoescape=True,
         )
         output = template.render(
             field_names=[attr.lower() for attr in attrs], records=records, limited=limited
