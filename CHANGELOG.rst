@@ -1,3 +1,7 @@
+1.2.14 (unreleased)
+-------------------
+* security: update Apache Tika to 3.4.0, with its default options; add tests
+
 1.2.13 (2026-12-04)
 -------------------
 * security: the values of a request are passed to a converter's command as
