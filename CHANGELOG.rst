@@ -1,4 +1,4 @@
-1.2.13 (unreleased)
+1.2.13 (2026-12-04)
 -------------------
 * security: the values of a request are passed to a converter's command as
   words; add tests
