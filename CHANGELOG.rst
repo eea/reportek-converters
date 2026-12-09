@@ -1,3 +1,8 @@
+1.2.15 (unreleased)
+-------------------
+* security: the ODT and ODS converters write the names and values of the
+  styles of a document into the page only as names and values; add tests
+
 1.2.14 (2026-12-04)
 -------------------
 * security: update Apache Tika to 3.4.0, with its default options; add tests
