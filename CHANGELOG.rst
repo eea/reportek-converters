@@ -1,4 +1,4 @@
-1.2.15 (unreleased)
+1.2.15 (2026-12-09)
 -------------------
 * security: the ODT and ODS converters write the names and values of the
   styles of a document into the page only as names and values; add tests
