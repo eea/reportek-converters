@@ -87,6 +87,28 @@ LGPL:
 
 <xsl:key name="listTypes" match="text:list-style" use="@style:name"/>
 
+<!--
+	Names and values taken from the document are written into the CSS
+	and the class attributes only with the characters they need there.
+-->
+<xsl:variable name="classChars"
+	select="'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-'"/>
+
+<!-- a style name as a class name: dots become underscores, the
+	characters other than letters, digits, _ and - are dropped -->
+<xsl:template name="class-name">
+	<xsl:param name="name"/>
+	<xsl:variable name="dots" select="translate($name,'.','_')"/>
+	<xsl:value-of select="translate($dots,translate($dots,$classChars,''),'')"/>
+</xsl:template>
+
+<!-- a value of a CSS property: without the characters that end it or
+	start another rule, a function, an escape, a string or a comment -->
+<xsl:template name="css-value">
+	<xsl:param name="value"/>
+	<xsl:value-of select="translate($value,'{};()&lt;&gt;&quot;\*','')"/>
+</xsl:template>
+
 <xsl:template match="/office:document-content">
 <html xmlns="http://www.w3.org/1999/xhtml">
 <head>
@@ -139,12 +161,11 @@ table { border-collapse: collapse;}
 	<xsl:if test="style:table-properties">
 		<xsl:value-of select="$lineBreak"/>
 		<xsl:text>.</xsl:text>
-		<xsl:value-of select="translate(@style:name,'.','_')"/>
+		<xsl:call-template name="class-name"><xsl:with-param name="name" select="@style:name"/></xsl:call-template>
 		<xsl:text>{</xsl:text>
 		<xsl:if test="style:table-properties/@style:width">
 			<xsl:text>width: </xsl:text>
-			<xsl:value-of select="style:table-properties/
-				@style:width"/><xsl:text>;</xsl:text>
+			<xsl:call-template name="css-value"><xsl:with-param name="value" select="style:table-properties/@style:width"/></xsl:call-template><xsl:text>;</xsl:text>
 			<xsl:value-of select="$lineBreak"/>
 		</xsl:if>
 		<xsl:text>}</xsl:text>
@@ -156,10 +177,9 @@ table { border-collapse: collapse;}
 	<xsl:if test="style:table-column-properties">
 		<xsl:value-of select="$lineBreak"/>
 		<xsl:text>.</xsl:text>
-		<xsl:value-of select="translate(@style:name,'.','_')"/>
+		<xsl:call-template name="class-name"><xsl:with-param name="name" select="@style:name"/></xsl:call-template>
 		<xsl:text>{width: </xsl:text>
-		<xsl:value-of select="style:table-column-properties/
-			@style:column-width"/><xsl:text>;</xsl:text>
+		<xsl:call-template name="css-value"><xsl:with-param name="value" select="style:table-column-properties/@style:column-width"/></xsl:call-template><xsl:text>;</xsl:text>
 		<xsl:value-of select="$lineBreak"/>
 		<xsl:call-template name="handle-style-properties">
 			<xsl:with-param name="nodeSet"
@@ -174,12 +194,11 @@ table { border-collapse: collapse;}
 	<xsl:if test="style:table-row-properties">
 		<xsl:value-of select="$lineBreak"/>
 		<xsl:text>.</xsl:text>
-		<xsl:value-of select="translate(@style:name,'.','_')"/>
+		<xsl:call-template name="class-name"><xsl:with-param name="name" select="@style:name"/></xsl:call-template>
 		<xsl:text>{</xsl:text>
 		<xsl:if test="style:table-row-properties/@style:row-height">
 			<xsl:text>height: </xsl:text>
-			<xsl:value-of select="style:table-row-properties/
-				@style:row-height"/><xsl:text>;</xsl:text>
+			<xsl:call-template name="css-value"><xsl:with-param name="value" select="style:table-row-properties/@style:row-height"/></xsl:call-template><xsl:text>;</xsl:text>
 			<xsl:value-of select="$lineBreak"/>
 		</xsl:if>
 		<xsl:call-template name="handle-style-properties">
@@ -195,7 +214,7 @@ table { border-collapse: collapse;}
 	<xsl:if test="style:table-cell-properties or style:paragraph-properties or style:text-properties">
 		<xsl:value-of select="$lineBreak"/>
 		<xsl:text>.</xsl:text>
-		<xsl:value-of select="translate(@style:name,'.','_')"/>
+		<xsl:call-template name="class-name"><xsl:with-param name="name" select="@style:name"/></xsl:call-template>
 		<xsl:text>{</xsl:text><xsl:value-of select="$lineBreak"/>
 		<xsl:call-template name="handle-style-properties">
 			<xsl:with-param name="nodeSet"
@@ -238,7 +257,9 @@ table { border-collapse: collapse;}
 
 <xsl:template name="pass-through">
 	<xsl:value-of select="local-name()"/><xsl:text>: </xsl:text>
-	<xsl:value-of select="."/><xsl:text>;</xsl:text>
+	<xsl:call-template name="css-value">
+		<xsl:with-param name="value" select="."/>
+	</xsl:call-template><xsl:text>;</xsl:text>
 	<xsl:value-of select="$lineBreak"/>
 </xsl:template>
 
@@ -247,7 +268,11 @@ table { border-collapse: collapse;}
 	<xsl:choose>
 		<xsl:when test=".='start'"><xsl:text>left</xsl:text></xsl:when>
 		<xsl:when test=".='end'"><xsl:text>right</xsl:text></xsl:when>
-		<xsl:otherwise><xsl:value-of select="."/></xsl:otherwise>
+		<xsl:otherwise>
+			<xsl:call-template name="css-value">
+				<xsl:with-param name="value" select="."/>
+			</xsl:call-template>
+		</xsl:otherwise>
 	</xsl:choose>
 	<xsl:text>;</xsl:text>
 	<xsl:value-of select="$lineBreak"/>
@@ -255,7 +280,9 @@ table { border-collapse: collapse;}
 
 <xsl:template name="font-name">
 	<xsl:text>font-family: "</xsl:text>
-	<xsl:value-of select="."/><xsl:text>", sans-serif;</xsl:text>
+	<xsl:call-template name="css-value">
+		<xsl:with-param name="value" select="."/>
+	</xsl:call-template><xsl:text>", sans-serif;</xsl:text>
 	<xsl:value-of select="$lineBreak"/>
 </xsl:template>
 
@@ -263,9 +290,7 @@ table { border-collapse: collapse;}
 
 <xsl:template match="text:list-level-style-bullet">
 	<xsl:text>.</xsl:text>
-	<xsl:value-of select="../@style:name"/>
-	<xsl:text>_</xsl:text>
-	<xsl:value-of select="@text:level"/>
+	<xsl:call-template name="class-name"><xsl:with-param name="name" select="concat(../@style:name,'_',@text:level)"/></xsl:call-template>
 	<xsl:text>{ list-style-type: </xsl:text>
 	<xsl:choose>
 		<xsl:when test="@text:level mod 3 = 1">disc</xsl:when>
@@ -280,9 +305,7 @@ table { border-collapse: collapse;}
 
 <xsl:template match="text:list-level-style-number">
 	<xsl:text>.</xsl:text>
-	<xsl:value-of select="../@style:name"/>
-	<xsl:text>_</xsl:text>
-	<xsl:value-of select="@text:level"/>
+	<xsl:call-template name="class-name"><xsl:with-param name="name" select="concat(../@style:name,'_',@text:level)"/></xsl:call-template>
 	<xsl:text>{ list-style-type: </xsl:text>
 	<xsl:choose>
 		<xsl:when test="@style:num-format='1'">decimal</xsl:when>
@@ -306,14 +329,16 @@ table { border-collapse: collapse;}
 	because an ODT paragraph has no extra line spacing.
 -->
 <xsl:template match="text:p">
-	<div class="{translate(@text:style-name,'.','_')}">
+	<div>
+		<xsl:attribute name="class"><xsl:call-template name="class-name"><xsl:with-param name="name" select="@text:style-name"/></xsl:call-template></xsl:attribute>
 		<xsl:apply-templates/>
 		<xsl:if test="count(node())=0"><br /></xsl:if>
 	</div>
 </xsl:template>
 
 <xsl:template match="text:span">
-	<span class="{translate(@text:style-name,'.','_')}">
+	<span>
+		<xsl:attribute name="class"><xsl:call-template name="class-name"><xsl:with-param name="name" select="@text:style-name"/></xsl:call-template></xsl:attribute>
 		<xsl:apply-templates/>
 	</span>
 </xsl:template>
@@ -330,8 +355,7 @@ table { border-collapse: collapse;}
 	</xsl:variable>
 	<xsl:element name="{concat('h', $level)}">
 		<xsl:attribute name="class">
-			<xsl:value-of
-			select="translate(@text:style-name,'.','_')"/>
+			<xsl:call-template name="class-name"><xsl:with-param name="name" select="@text:style-name"/></xsl:call-template>
 		</xsl:attribute>
 		<xsl:apply-templates/>
 	</xsl:element>
@@ -366,12 +390,14 @@ table { border-collapse: collapse;}
 	<!-- emit appropriate list type -->
 	<xsl:choose>
 		<xsl:when test="local-name($node)='list-level-style-number'">
-			<ol class="{concat($listClass,'_',$level)}">
+			<ol>
+				<xsl:attribute name="class"><xsl:call-template name="class-name"><xsl:with-param name="name" select="concat($listClass,'_',$level)"/></xsl:call-template></xsl:attribute>
 				<xsl:apply-templates/>
 			</ol>
 		</xsl:when>
 		<xsl:otherwise>
-			<ul class="{concat($listClass,'_',$level)}">
+			<ul>
+				<xsl:attribute name="class"><xsl:call-template name="class-name"><xsl:with-param name="name" select="concat($listClass,'_',$level)"/></xsl:call-template></xsl:attribute>
 				<xsl:apply-templates/>
 			</ul>
 		</xsl:otherwise>
@@ -383,7 +409,8 @@ table { border-collapse: collapse;}
 </xsl:template>
 
 <xsl:template match="table:table">
-	<table class="{@table:style-name}">
+	<table>
+		<xsl:attribute name="class"><xsl:call-template name="class-name"><xsl:with-param name="name" select="@table:style-name"/></xsl:call-template></xsl:attribute>
 		<colgroup>
 			<xsl:apply-templates select="table:table-column"/>
 		</colgroup>
@@ -408,7 +435,7 @@ table { border-collapse: collapse;}
 	</xsl:if>
 	<xsl:if test="@table:style-name">
 		<xsl:attribute name="class">
-			<xsl:value-of select="translate(@table:style-name,'.','_')"/>
+			<xsl:call-template name="class-name"><xsl:with-param name="name" select="@table:style-name"/></xsl:call-template>
 		</xsl:attribute>
 	</xsl:if>
 </col>
@@ -418,8 +445,7 @@ table { border-collapse: collapse;}
 <tr>
 	<xsl:if test="@table:style-name">
 		<xsl:attribute name="class">
-			<xsl:value-of select="translate(@table:style-name,
-				'.','_')"/>
+			<xsl:call-template name="class-name"><xsl:with-param name="name" select="@table:style-name"/></xsl:call-template>
 		</xsl:attribute>
 	</xsl:if>
 	<xsl:apply-templates select="table:table-cell"/>
@@ -446,8 +472,7 @@ table { border-collapse: collapse;}
 		<td>
 		<xsl:if test="@table:style-name">
 			<xsl:attribute name="class">
-				<xsl:value-of select="translate(@table:style-name,
-					'.','_')"/>
+				<xsl:call-template name="class-name"><xsl:with-param name="name" select="@table:style-name"/></xsl:call-template>
 			</xsl:attribute>
 		</xsl:if>
 		<xsl:if test="@table:number-columns-spanned">
